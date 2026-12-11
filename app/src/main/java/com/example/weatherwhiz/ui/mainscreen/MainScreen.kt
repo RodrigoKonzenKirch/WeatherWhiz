@@ -54,10 +54,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.weatherwhiz.R
+import com.example.weatherwhiz.ui.theme.WeatherWhizTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -327,8 +329,25 @@ private fun SuccessView(
     successState: QuizState.Success,
     viewModel: MainScreenViewModel
 ) {
-
     val matchedIds by viewModel.matchedCityIds.collectAsStateWithLifecycle() // Collect the set of IDs
+
+    SuccessView(
+        successState = successState,
+        matchedIds = matchedIds,
+        getCityIdForName = viewModel::getCityIdForName,
+        onCheckMatch = viewModel::checkMatch,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun SuccessView(
+    successState: QuizState.Success,
+    matchedIds: Set<Int>,
+    getCityIdForName: (String) -> Int?,
+    onCheckMatch: (Int, Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     // State to track the user's current selection
     var selectedCityNameIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedWeatherCardIndex by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -347,7 +366,7 @@ private fun SuccessView(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             itemsIndexed(successState.cityNames) { index, cityName ->
-                val cityId = viewModel.getCityIdForName(cityName)
+                val cityId = getCityIdForName(cityName)
                 val isMatched = cityId != null && matchedIds.contains(cityId)
 
                 CityNameCard(
@@ -360,7 +379,7 @@ private fun SuccessView(
                         // Check if a match is ready to be processed
                         if (selectedWeatherCardIndex != null) {
                             // Call ViewModel to check the match
-                            viewModel.checkMatch(selectedCityNameIndex!!, selectedWeatherCardIndex!!)
+                            onCheckMatch(selectedCityNameIndex!!, selectedWeatherCardIndex!!)
                             // Reset selection states after check
                             selectedCityNameIndex = null
                             selectedWeatherCardIndex = null
@@ -390,7 +409,7 @@ private fun SuccessView(
                     onClick = {
                         selectedWeatherCardIndex = index
                         if (selectedCityNameIndex != null) {
-                            viewModel.checkMatch(selectedCityNameIndex!!, selectedWeatherCardIndex!!)
+                            onCheckMatch(selectedCityNameIndex!!, selectedWeatherCardIndex!!)
                             selectedCityNameIndex = null
                             selectedWeatherCardIndex = null
                         }
@@ -543,5 +562,135 @@ private fun mapWmoCodeToDescription(code: Int): String {
         in 51..55 -> "Light Drizzle"
         in 61..65 -> "Moderate Rain"
         else -> "Weather Event"
+    }
+}
+
+@Preview(showBackground = true, name = "Weather Card Default")
+@Composable
+private fun WeatherCardComposablePreview() {
+    WeatherWhizTheme {
+        WeatherCardComposable(
+            card = WeatherCard(
+                cityId = 1,
+                temperature = 25.0,
+                humidity = 60,
+                windSpeed = 10.0,
+                weatherCode = 0
+            ),
+            isSelected = true,
+            isMatched = false,
+            isEnable = true,
+            onClick = {}
+        )
+
+    }
+}
+
+@Preview(showBackground = true, name = "City Name Card Default", heightDp = 100)
+@Composable
+private fun CityNameCardPreview() {
+    WeatherWhizTheme {
+        CityNameCard(
+            cityName = "London",
+            isSelected = false,
+            isMatched = false,
+            isEnable = true,
+            onClick = {},
+            modifier = Modifier
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Idle View")
+@Composable
+private fun IdleViewPreview() {
+    WeatherWhizTheme {
+        IdleView(
+            onStartQuizClicked = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Loading View", heightDp = 300)
+@Composable
+private fun LoadingViewPreview() {
+    WeatherWhizTheme {
+        LoadingView()
+    }
+}
+
+@Preview(showBackground = true, name = "Error View")
+@Composable
+private fun ErrorViewPreview() {
+    WeatherWhizTheme {
+        ErrorView(
+            message = "Unable to connect to the weather service. Please check your internet connection.",
+            onRetryClicked = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Game Over View")
+@Composable
+private fun GameOverViewPreview() {
+    WeatherWhizTheme {
+        GameOverView(
+            finalScore = QuizState.GameOver(
+                finalWrongGuesses = 2,
+                totalCities = 10
+            ),
+            onRestartClicked = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Success View")
+@Composable
+private fun SuccessViewPreview() {
+    val cityIds = mapOf(
+        "London" to 1,
+        "Paris" to 2,
+        "Tokyo" to 3,
+        "Rio de Janeiro" to 4
+    )
+    WeatherWhizTheme {
+        SuccessView(
+            successState = QuizState.Success(
+                cityNames = listOf("London", "Paris", "Tokyo", "Rio de Janeiro"),
+                weatherCards = listOf(
+                    WeatherCard(
+                        cityId = 2,
+                        temperature = 21.5,
+                        weatherCode = 1,
+                        humidity = 55,
+                        windSpeed = 8.0
+                    ),
+                    WeatherCard(
+                        cityId = 1,
+                        temperature = 14.0,
+                        weatherCode = 3,
+                        humidity = 78,
+                        windSpeed = 16.5
+                    ),
+                    WeatherCard(
+                        cityId = 4,
+                        temperature = 29.0,
+                        weatherCode = 0,
+                        humidity = 64,
+                        windSpeed = 12.0
+                    ),
+                    WeatherCard(
+                        cityId = 3,
+                        temperature = 18.2,
+                        weatherCode = 61,
+                        humidity = 85,
+                        windSpeed = 14.0
+                    )
+                )
+            ),
+            matchedIds = setOf(1),
+            getCityIdForName = { cityIds[it] },
+            onCheckMatch = { _, _ -> }
+        )
     }
 }
