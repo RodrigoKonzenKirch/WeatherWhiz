@@ -1,7 +1,6 @@
 package com.example.weatherwhiz.ui.mainscreen
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -424,13 +423,11 @@ private fun CityNameCard(
     val borderWidth = if (isSelected) 3.dp else 1.dp
 
     Card(
+        onClick = onClick,
+        enabled = isEnable,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clickable(
-                onClick = onClick,
-                enabled = isEnable
-            )
             .border(borderWidth, borderColor, RoundedCornerShape(8.dp)),
         shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = backgroundColor),
@@ -471,12 +468,10 @@ private fun WeatherCardComposable(
     val borderWidth = if (isSelected) 3.dp else 1.dp
 
     Card(
+        onClick = onClick,
+        enabled = isEnable,
         modifier = modifier
             .fillMaxWidth()
-            .clickable(
-                onClick = onClick,
-                enabled = isEnable
-            )
             .border(borderWidth, borderColor, RoundedCornerShape(8.dp)),
         shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = backgroundColor),
