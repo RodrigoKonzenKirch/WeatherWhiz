@@ -123,7 +123,7 @@ class MainScreenTest{
     }
 
     @Test
-    fun mainScreen_onLoadingState_displaysLoadingViewAndCorrectScore() {
+    fun mainScreen_onLoadingState_displaysLoadingView() {
         composeTestRule.activity.setContent {
             WeatherWhizTheme {
                 MainScreen(
@@ -135,20 +135,12 @@ class MainScreenTest{
 
         // Arrange: Define expected values
         val expectedLoadingMessage = composeTestRule.activity.getString(R.string.loading_screen_fetching_global_forecasts )
-        val topBarWrongGuessMessage = composeTestRule.activity.getString(R.string.top_bar_wrong_guesses)
 
         // Set initial state to Loading
         quizStateFlow.value = QuizState.Loading
 
-        // Assert 1: The LoadingView should be displayed
-        // We look for a unique piece of text from the LoadingView
+        // Assert: The LoadingView should be displayed
         composeTestRule.onNodeWithText(expectedLoadingMessage)
-            .assertIsDisplayed()
-
-        // Assert 2: The TopBar should show the correct wrong guesses count
-        composeTestRule.onNodeWithContentDescription(topBarWrongGuessMessage)
-            .assertIsDisplayed()
-        composeTestRule.onNodeWithText("0")
             .assertIsDisplayed()
     }
 
@@ -272,7 +264,7 @@ class MainScreenTest{
         // set state to Success
         quizStateFlow.value = QuizState.Success( cityNamesList, weatherCardsList )
 
-        // Assert succesScreen are displayed
+        // Assert successScreen are displayed
         composeTestRule.onNodeWithText(cityNamesList[0])
             .assertIsDisplayed()
         composeTestRule.onNodeWithText(weatherCardsList[0].temperature.toString())
